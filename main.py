@@ -11,7 +11,10 @@ def get_required_env(name: str) -> str:
     value = os.getenv(name)
 
     if not value:
-        raise RuntimeError(f"Environment variable {name} is not set")
+        raise RuntimeError(
+            f"Missing Railway Variable: {name}. "
+            f"Добавь её в Railway → Service → Variables и сделай Redeploy."
+        )
 
     return value
 
@@ -25,225 +28,212 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
 
-START_TEXT = """We’re glad to have you with us!
+START_TEXT = """Рады видеть вас в нашем боте!
 
-You can start learning to understand financial information calmly and step by step - even if you’ve never looked at a chart before.
+Здесь вы можете начать спокойно и постепенно разбираться в финансовой информации — даже если раньше вы никогда не смотрели на графики.
 
-We’ve prepared short and simple materials designed to help beginners grasp the basic logic of the market: what trend movement is, how prices react to levels, and why charts are never random for no reason. This approach builds attention to detail and strengthens confidence in decision-making.
+Мы подготовили короткие и простые материалы, которые помогут новичкам понять базовую логику рынка: что такое движение цены, как цена реагирует на уровни и почему графики не являются полностью случайными. Такой подход развивает внимательность к деталям и помогает увереннее принимать решения.
 
-There’s no complex terminology or professional jargon (at least not at the beginning) - only clear explanations that gradually help you build a solid foundation of knowledge.
+Здесь нет сложной терминологии и профессионального жаргона — по крайней мере, в самом начале. Только понятные объяснения, которые постепенно помогают сформировать крепкую основу знаний.
 
-You can study at your own pace, revisit sections anytime, and move forward as your understanding grows."""
-
-
-PRICE_ANALYSIS_TEXT = """Price analysis is the skill of observing how asset prices change over time and understanding the factors that may influence those movements. It’s not about trading or making “higher-lower” decisions - it’s about learning the logic of the market and how price responds to events, levels, and overall dynamics.
-
-The main value of price analysis is that it makes price behavior more predictable through patterns. You begin to see that movements aren’t random: similar structures, reaction zones, and moments of acceleration or slowdown repeat on the charts.
-
-For beginners, this approach helps eliminate the feeling of chaos and reveals the market structure as a sequence. When you understand how charts form, it becomes easier to make thoughtful decisions in any financial situation - both in life and at work.
-
-That’s why learning price analysis is a soft and safe starting point for anyone who wants to improve their financial literacy and learn to navigate the world around them.
-
-Example:
-
-You open a chart and notice the price has been moving upward for several hours but keeps stopping at roughly the same level and pulling back slightly. Even without experience, you can sense that there’s a “zone” the price is reacting to. Spotting these repeating moments is exactly what analysis helps you develop."""
+Вы можете изучать материалы в удобном темпе, возвращаться к разделам в любое время и двигаться дальше по мере роста понимания."""
 
 
-PRICE_BASICS_TEXT = """The foundation of analysis is the ability to read price direction: where the market is moving right now and what’s happening within that movement. The first thing a beginner learns is how to distinguish upward movement, downward movement, and sideways ranges. This becomes a basic point of reference.
+PRICE_ANALYSIS_TEXT = """Анализ цены — это навык наблюдения за тем, как меняется стоимость актива со временем, и понимания факторов, которые могут влиять на это движение. Это не про торговлю и не про быстрые решения «выше-ниже», а про изучение логики рынка и того, как цена реагирует на события, уровни и общую динамику.
 
-The next step is understanding levels — these are zones where the price has previously reversed or paused. These points naturally become landmarks and help you see where the market might slow down or speed up. Even without complex tools, these observations give you a structured understanding.
+Главная ценность анализа цены заключается в том, что поведение рынка становится более понятным через повторяющиеся закономерности. Вы начинаете замечать, что движения не являются полностью случайными: похожие структуры, зоны реакции, моменты ускорения и замедления часто повторяются на графиках.
 
-Strong movements also have their own logic. The market rarely changes direction “out of nowhere,” and analysis helps you notice this. You begin to understand why certain areas of a chart cause acceleration — and what makes the market more risky or calm.
+Для новичков такой подход помогает убрать ощущение хаоса и увидеть структуру рынка как последовательность событий. Когда вы понимаете, как формируется график, становится проще принимать более осознанные решения в любой финансовой ситуации — как в жизни, так и в работе.
 
-This skill develops gradually: the more you observe, the more you start to feel the rhythm. And that’s exactly what makes this learning process safe and intuitive.
+Именно поэтому изучение анализа цены является мягкой и безопасной отправной точкой для тех, кто хочет повысить финансовую грамотность и лучше ориентироваться в происходящем вокруг.
 
-Example:
+Пример:
 
-If a chart is moving downward, but every time it drops it stops near the same price level — that’s called a support level. When a beginner notices this kind of repetition for the first time, the market becomes clearer. That’s the first step toward seeing charts as a system."""
-
-
-ANALYZE_CHART_TEXT = """Before making any prediction, it’s important to carefully evaluate the current picture.
-Start by identifying the overall direction - upward trend, downward trend, or sideways range - this sets the context.
-If the movement is clear, analysis becomes easier. If the market is moving sideways, your forecasts need to be more cautious.
-
-Next, look for levels where the price clearly reacted in the past.
-These show you where market participants made decisions.
-Such levels become key reference points to watch as you continue observing the market.
-
-Pay attention to sudden price jumps.
-During moments of high volatility, the market can behave unpredictably, making any conclusions less reliable.
-In contrast, calm sections of the chart allow for more thoughtful assessments.
-
-A structured approach keeps you from jumping into chaos - it helps you analyze step by step.
-This builds discipline and makes the learning process feel like discovering a new kind of logic - with no rush and minimal risk.
-
-Example:
-
-Let’s say you see a sideways movement: the price rises and falls, but stays within the same range.
-In such moments, many people make hasty predictions.
-But proper analysis suggests: it’s better to wait until the price breaks out of the range and shows a clearer direction."""
+Вы открываете график и замечаете, что цена несколько часов движется вверх, но постоянно останавливается примерно на одном и том же уровне, после чего немного откатывается назад. Даже без опыта можно почувствовать, что есть определённая «зона», на которую цена реагирует. Умение замечать такие повторяющиеся моменты — это как раз то, что развивает анализ."""
 
 
-RISK_MANAGEMENT_TEXT = """Risk management is the key rule that keeps you safe throughout the learning process.
-It helps you stay calm and avoid emotional decisions.
-Even if you’re only studying theory for now, these principles are useful in everyday life.
+PRICE_BASICS_TEXT = """Основа анализа — это умение читать направление цены: куда рынок движется сейчас и что происходит внутри этого движения. Первое, чему учится новичок, — отличать восходящее движение, нисходящее движение и боковой диапазон. Это становится базовой точкой отсчёта.
 
-First - Set clear boundaries.
-Decide in advance how much time and attention you’re willing to dedicate to analysis.
-This helps avoid impulsive actions and builds discipline - one of the core skills of financial literacy.
+Следующий шаг — понимание уровней. Уровни — это зоны, где цена раньше разворачивалась, останавливалась или замедлялась. Такие точки становятся ориентирами и помогают увидеть, где рынок может снова замедлиться или ускориться. Даже без сложных инструментов эти наблюдения дают более структурное понимание происходящего.
 
-Second - Stay moderate.
-Don’t try to grasp everything at once.
-Newcomers often dive too deep into charts and forget about pacing.
-Risk management teaches you to move step by step, without overwhelming yourself.
+Сильные движения тоже имеют свою логику. Рынок редко меняет направление «из ниоткуда», и анализ помогает это замечать. Постепенно вы начинаете понимать, почему в одних областях графика цена ускоряется, а в других становится более спокойной или рискованной.
 
-Third - Accept that mistakes are inevitable.
-Learning always involves inaccuracies and wrong assumptions.
-A risk-based mindset helps you process this calmly and learn from what you observe - instead of worrying about every misstep.
+Этот навык развивается постепенно: чем больше вы наблюдаете, тем лучше начинаете чувствовать ритм рынка. Именно это делает обучение безопасным и интуитивно понятным.
 
-Example:
-A beginner might stare at the chart for 2-3 hours straight and get tired, losing focus.
-Risk management says: limit your analysis time to 20-30 minutes.
-This reduces emotional fatigue and keeps your thinking clear - a simple but powerful principle."""
+Пример:
+
+Если график движется вниз, но каждый раз при снижении цена останавливается около одного и того же уровня, это можно назвать уровнем поддержки. Когда новичок впервые замечает такое повторение, рынок становится для него понятнее. Это первый шаг к восприятию графика как системы."""
 
 
-SIMPLE_LEARNING_METHOD_TEXT = """One of the most effective methods for beginners is studying the levels where the price has changed direction multiple times. These are called reaction zones. They show where market participants have acted most actively.
+ANALYZE_CHART_TEXT = """Перед тем как делать какой-либо прогноз, важно внимательно оценить текущую картину.
 
-When you observe how the price approached a level in the past and what happened afterward, you begin to notice patterns. The chart stops looking chaotic - it becomes more structured and easier to understand.
+Начните с определения общего направления: восходящий тренд, нисходящий тренд или боковое движение. Это задаёт контекст для дальнейшего анализа. Если направление понятно, анализ становится проще. Если рынок движется в боковом диапазоне, любые выводы лучше делать осторожнее.
 
-The level-based method is powerful in its simplicity. It doesn’t require any complex tools and is ideal for those just starting out. You focus only on the basic mechanics of price behavior - and later build further knowledge on this foundation.
+Затем найдите уровни, где цена явно реагировала раньше. Эти зоны показывают, где участники рынка принимали решения. Такие уровни становятся важными ориентирами, за которыми стоит наблюдать дальше.
 
-This approach teaches caution, attentiveness, and gradual progress - three qualities that are essential for learning financial literacy and understanding how the market works.
+Обращайте внимание на резкие скачки цены. В моменты высокой волатильности рынок может вести себя непредсказуемо, поэтому выводы становятся менее надёжными. А спокойные участки графика, наоборот, позволяют анализировать ситуацию более вдумчиво.
 
-Example:
-You notice that the price bounced off the 1.2500 level three times.
-The fourth time it approaches this level, you already understand: the market tends to react here.
-This isn’t a call to action - it’s a confirmation that levels really work as useful reference points."""
+Структурный подход помогает не бросаться в хаос, а разбирать ситуацию шаг за шагом. Это развивает дисциплину и превращает обучение в постепенное открытие новой логики — без спешки и лишнего риска.
 
+Пример:
 
-CHECKLIST_TEXT = """Before starting your analysis, it’s helpful to go through a short checklist. It helps you focus and reduces emotional influence. A clear structure brings peace of mind and makes the process more predictable.
-
-✅ Is the overall direction clear?
-If yes — you’re analyzing with awareness. If not — it’s better to wait and see how the price behaves next.
-
-✅ Are there any visible levels?
-Levels act as signals for possible price reactions. They simplify analysis.
-
-✅ Is there high volatility?
-Strong price swings can hide the true movement. Calm sections of the chart are safer to analyze.
-
-✅ Are you following your own rules?
-Your personal plan is the key tool for staying disciplined.
-
-📝 Take notes on your observations: even brief entries help you track your progress and notice repeating patterns.
-
-Example:
-You open a chart and see sharp candles going in both directions.
-According to the checklist, that’s a clear “no”: direction is unclear, levels are blurred, and volatility is too high.
-So you simply close the chart and wait — and by doing so, you maintain discipline. That’s exactly how the checklist is meant to work."""
+Представьте, что вы видите боковое движение: цена поднимается и опускается, но остаётся внутри одного диапазона. В такие моменты многие делают поспешные прогнозы. Но правильный анализ подсказывает: лучше дождаться, пока цена выйдет из диапазона и покажет более понятное направление."""
 
 
-CONTINUE_LEARNING_TEXT = """To dive deeper into the topic, you can explore additional examples, analyzed charts, and practical tips. We regularly share such materials in our dedicated channel, so you can move forward at your own pace.
+RISK_MANAGEMENT_TEXT = """Управление рисками — это ключевое правило, которое помогает сохранять спокойствие во время обучения.
 
-These expanded materials help you notice more nuances - how price behaves at different moments, which levels are strong and which are temporary. This makes the learning process more dynamic and visual.
+Оно помогает избегать эмоциональных решений и не перегружать себя. Даже если вы пока изучаете только теорию, эти принципы полезны и в обычной жизни.
 
-You can continue your journey gradually, studying one section at a time. This format works well for beginners and for anyone who wants to improve their financial literacy carefully, without overwhelm.
+Первое — установите границы.
+Заранее решите, сколько времени и внимания вы готовы уделять анализу. Это помогает избежать импульсивных действий и формирует дисциплину — один из главных навыков финансовой грамотности.
 
-All materials are purely educational. They’re created to help you better understand charts and price behavior - not to provide trading advice."""
+Второе — сохраняйте умеренность.
+Не пытайтесь понять всё сразу. Новички часто слишком глубоко погружаются в графики и быстро устают. Управление рисками учит двигаться постепенно, без перегрузки.
 
+Третье — принимайте ошибки спокойно.
+Обучение всегда связано с неточностями и неверными предположениями. Риск-ориентированное мышление помогает воспринимать это спокойно и делать выводы из наблюдений, а не переживать из-за каждого промаха.
 
-HELP_TEXT = """🤖 This bot is designed to help you understand trading through a clear, step-by-step system.
+Пример:
 
-What you can find here:
-
-• 📚 Useful trading materials
-• 🧠 Step-by-step guidance and support
-• 🤝💬 Direct contact with support and the project author
-
-If you have any questions or experience any issues, click the button below to contact support."""
+Новичок может смотреть на график 2–3 часа подряд, устать и потерять концентрацию. Управление рисками подсказывает: ограничьте время анализа до 20–30 минут. Это снижает эмоциональную усталость и помогает сохранить ясность мышления."""
 
 
-SUPPORT_TEXT = """💬 Got questions about the bot? Something not working or need help?
+SIMPLE_LEARNING_METHOD_TEXT = """Один из самых эффективных методов для новичков — изучать уровни, где цена несколько раз меняла направление. Такие зоны можно назвать зонами реакции. Они показывают места, где участники рынка действовали наиболее активно.
 
-Click the button below to get in touch directly with the creator or tech support.
-Send us a message — we’ll help you sort it out!"""
+Когда вы наблюдаете, как цена подходила к уровню раньше и что происходило после этого, вы начинаете замечать закономерности. График перестаёт выглядеть хаотично — он становится более структурным и понятным.
+
+Метод уровней силён своей простотой. Он не требует сложных инструментов и хорошо подходит для тех, кто только начинает. Вы концентрируетесь на базовой механике поведения цены, а уже потом строите на этом более глубокие знания.
+
+Такой подход развивает осторожность, внимательность и постепенность — три качества, которые особенно важны для финансовой грамотности и понимания рыночной логики.
+
+Пример:
+
+Вы замечаете, что цена три раза отскакивала от уровня 1.2500. Когда она подходит к этому уровню в четвёртый раз, вы уже понимаете: рынок часто реагирует в этой зоне. Это не призыв к действию, а подтверждение того, что уровни могут быть полезными ориентирами."""
+
+
+CHECKLIST_TEXT = """Перед началом анализа полезно пройти короткий чек-лист. Он помогает сфокусироваться и уменьшить влияние эмоций. Чёткая структура даёт больше спокойствия и делает процесс более предсказуемым.
+
+✅ Понятно ли общее направление?
+Если да — вы анализируете ситуацию осознанно. Если нет — лучше подождать и посмотреть, как цена поведёт себя дальше.
+
+✅ Видны ли уровни?
+Уровни помогают увидеть возможные зоны реакции цены и упрощают анализ.
+
+✅ Есть ли высокая волатильность?
+Резкие движения могут скрывать реальную картину. Спокойные участки графика безопаснее для анализа.
+
+✅ Следуете ли вы своим правилам?
+Личный план — главный инструмент дисциплины.
+
+📝 Записывайте свои наблюдения. Даже короткие заметки помогают отслеживать прогресс и замечать повторяющиеся закономерности.
+
+Пример:
+
+Вы открываете график и видите резкие свечи в обе стороны. По чек-листу это явный сигнал «нет»: направление непонятно, уровни размыты, волатильность слишком высокая. Значит, вы просто закрываете график и ждёте. Так вы сохраняете дисциплину — именно для этого и нужен чек-лист."""
+
+
+CONTINUE_LEARNING_TEXT = """Чтобы глубже погрузиться в тему, вы можете изучать дополнительные примеры, разборы графиков и практические советы. Мы регулярно публикуем такие материалы в отдельном канале, чтобы вы могли двигаться вперёд в удобном темпе.
+
+Расширенные материалы помогают замечать больше нюансов: как цена ведёт себя в разные моменты, какие уровни сильные, а какие временные. Это делает обучение более наглядным и динамичным.
+
+Вы можете продолжать обучение постепенно, проходя по одному разделу за раз. Такой формат хорошо подходит новичкам и всем, кто хочет развивать финансовую грамотность аккуратно, без перегрузки.
+
+Все материалы носят исключительно образовательный характер. Они созданы для того, чтобы помочь лучше понимать графики и поведение цены, а не для выдачи торговых рекомендаций."""
+
+
+HELP_TEXT = """🤖 Этот бот создан для того, чтобы помочь вам разобраться в анализе цены через понятную пошаговую систему.
+
+Что вы можете найти здесь:
+
+• 📚 Полезные обучающие материалы
+• 🧠 Пошаговое объяснение и поддержку
+• 🤝💬 Прямую связь с поддержкой и автором проекта
+
+Если у вас возникли вопросы или что-то работает неправильно, нажмите кнопку ниже, чтобы связаться с поддержкой."""
+
+
+SUPPORT_TEXT = """💬 Есть вопросы по боту? Что-то не работает или нужна помощь?
+
+Нажмите кнопку ниже, чтобы напрямую связаться с создателем проекта или технической поддержкой.
+
+Напишите нам — мы поможем разобраться!"""
 
 
 def start_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="What Is Price Analysis", callback_data="price_analysis")
-    kb.button(text="Help", callback_data="help")
-    kb.button(text="Support", callback_data="support")
+    kb.button(text="Что такое анализ цены", callback_data="price_analysis")
+    kb.button(text="Помощь", callback_data="help")
+    kb.button(text="Поддержка", callback_data="support")
     kb.adjust(1)
     return kb.as_markup()
 
 
 def price_analysis_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="The Basics of Price Analysis", callback_data="price_basics")
-    kb.button(text="Back", callback_data="back_start")
+    kb.button(text="Основы анализа цены", callback_data="price_basics")
+    kb.button(text="Назад", callback_data="back_start")
     kb.adjust(1)
     return kb.as_markup()
 
 
 def price_basics_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="How to Analyze a Chart Situation", callback_data="analyze_chart")
-    kb.button(text="Back", callback_data="back_price_analysis")
+    kb.button(text="Как анализировать ситуацию на графике", callback_data="analyze_chart")
+    kb.button(text="Назад", callback_data="back_price_analysis")
     kb.adjust(1)
     return kb.as_markup()
 
 
 def analyze_chart_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="Risk Management", callback_data="risk_management")
-    kb.button(text="Back", callback_data="back_price_basics")
+    kb.button(text="Управление рисками", callback_data="risk_management")
+    kb.button(text="Назад", callback_data="back_price_basics")
     kb.adjust(1)
     return kb.as_markup()
 
 
 def risk_management_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="A Simple Learning Method", callback_data="simple_learning")
-    kb.button(text="Back", callback_data="back_analyze_chart")
+    kb.button(text="Простой метод обучения", callback_data="simple_learning")
+    kb.button(text="Назад", callback_data="back_analyze_chart")
     kb.adjust(1)
     return kb.as_markup()
 
 
 def simple_learning_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="Checklist", callback_data="checklist")
-    kb.button(text="Back", callback_data="back_risk_management")
+    kb.button(text="Чек-лист", callback_data="checklist")
+    kb.button(text="Назад", callback_data="back_risk_management")
     kb.adjust(1)
     return kb.as_markup()
 
 
 def checklist_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="Continue learning", callback_data="continue_learning")
-    kb.button(text="Back", callback_data="back_simple_learning")
+    kb.button(text="Продолжить обучение", callback_data="continue_learning")
+    kb.button(text="Назад", callback_data="back_simple_learning")
     kb.adjust(1)
     return kb.as_markup()
 
 
 def continue_learning_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="Educational Material", url=CHANNEL_URL)
-    kb.button(text="Back", callback_data="back_checklist")
+    kb.button(text="Обучающие материалы", url=CHANNEL_URL)
+    kb.button(text="Назад", callback_data="back_checklist")
     kb.adjust(1)
     return kb.as_markup()
 
 
 def help_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="Support", callback_data="support")
+    kb.button(text="Поддержка", callback_data="support")
     kb.adjust(1)
     return kb.as_markup()
 
 
 def support_keyboard():
     kb = InlineKeyboardBuilder()
-    kb.button(text="Contact Support", url=SUPPORT_URL)
+    kb.button(text="Связаться с поддержкой", url=SUPPORT_URL)
     kb.adjust(1)
     return kb.as_markup()
 
